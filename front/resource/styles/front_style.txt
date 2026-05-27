@@ -1,0 +1,129 @@
+现代化 AI Agent SaaS 平台风格，极简、专业、未来感、干净高级。
+
+整体采用：
+- 白色 + 蓝色渐变主色
+- 毛玻璃感
+- 柔和阴影
+- 大圆角
+- 高级 SaaS UI
+- ChatGPT + Notion + Linear + Perplexity 混合风格
+
+设计关键词：
+clean ui,
+minimal,
+modern saas,
+ai assistant dashboard,
+soft shadow,
+glassmorphism,
+blue gradient,
+futuristic,
+professional,
+spacious layout,
+high-end startup style
+
+页面要求：
+- 留白充足
+- 卡片化布局
+- 超细边框
+- 柔和发光
+- hover 动效
+- 统一圆角（16px~24px）
+- 图标统一使用线性风格
+- 动效平滑
+- 禁止花哨渐变背景
+- 禁止赛博朋克
+- 禁止高饱和颜色
+- 禁止复杂纹理
+
+色彩规范：
+主色：
+#2563EB
+#3B82F6
+#60A5FA
+
+辅助色：
+#F8FAFC
+#EFF6FF
+#E2E8F0
+
+文字：
+主标题：#0F172A
+正文：#334155
+辅助文字：#64748B
+
+布局：
+- 左侧导航栏
+- 中间 AI 对话区域
+- 右侧知识引用区域
+- 顶部极简导航
+- 卡片式消息区
+- 圆角输入框
+
+组件风格：
+- 按钮：蓝色渐变 + 发光 hover
+- 输入框：浅灰背景 + 聚焦蓝边
+- 卡片：白底 + 微阴影
+- 图标：2px 线性图标
+- 图表：轻量化科技风
+
+视觉气质：
+像一家融资后的 AI 创业公司官网，
+高级但克制，
+科技感但不炫技，
+专业但有亲和力。
+
+参考风格：
+ChatGPT,
+Perplexity,
+Linear,
+Notion,
+Vercel,
+OpenAI,
+Cursor IDE,
+Anthropic Console
+
+严格保持统一设计系统：
+
+- 所有页面必须使用同一套颜色
+- 所有圆角保持一致
+- 所有按钮风格统一
+- 所有阴影风格统一
+- 所有图标风格统一
+- 所有间距遵循 8px 体系
+- 所有页面必须保持极简
+- 不允许出现花哨插画
+- 不允许出现游戏风
+- 不允许出现深色霓虹赛博朋克
+- 不允许使用杂乱渐变
+- 不允许出现低质量 3D 图标
+- 不允许出现复杂背景纹理
+- 不允许出现传统企业 OA 风格
+
+整体必须保持：
+OpenAI 风格 AI SaaS 产品感
+
+这是一个 Agentic-RAG 智能知识问答系统。
+
+产品定位：
+- AI Agent 平台
+- 多 Agent 协作
+- RAG 知识检索
+- 企业知识库
+- 智能工作流
+- AI Copilot
+
+用户感受：
+- 聪明
+- 快速
+- 可信
+- 专业
+- 安静
+- 稳定
+- 高级感
+
+UI 需要体现：
+- AI 推理过程
+- 知识来源引用
+- Agent 工作流
+- 思考链路
+- 检索过程可视化
