@@ -1,6 +1,6 @@
 # Agentic-RAG 知识问答系统
 
-基于 Agent 的 RAG (Retrieval-Augmented Generation) 知识问答系统，支持多源检索、Self-RAG 闭环纠错、多用户知识库管理和流式对话。
+本项目是一个基于 Agentic RAG 架构的智能知识问答系统，采用前后端分离设计。后端基于 FastAPI 构建，前端使用 React + Vite，集成 Qdrant 向量数据库、BM25 关键词检索、MySQL 结构化查询、Neo4j 知识图谱和 Serper 网络搜索五大知识源。系统核心为一条 7 阶段流水线：查询优化、意图识别、任务拆解、ReAct 代理检索、相关性检查、答案生成及 Self-RAG 质量评估，通过闭环纠错机制保障回答质量。支持多用户注册登录，每位用户拥有独立的个人知识库，可上传 PDF、Word、Excel 等多种格式文件并自动向量化，文档入库时自动抽取实体构建知识图谱。系统还实现了三级压缩对话记忆、用户画像自动提取、管理后台和自动评估框架，提供实时、准确、可追溯的问答体验。
 
 ## 系统架构
 
@@ -35,6 +35,9 @@
 │  │ Qdrant  │  │  BM25   │  │  MySQL  │  │ Search  │        │
 │  │ 向量库  │  │ 关键词  │  │ 结构化  │  │ 外部搜索│        │
 │  └─────────┘  └─────────┘  └─────────┘  └─────────┘        │
+│  ┌─────────────────────────────────────────────────┐        │
+│  │           Neo4j 知识图谱（实体关系检索）           │        │
+│  └─────────────────────────────────────────────────┘        │
 └─────────────────────────┬───────────────────────────────────┘
                           │
                           ▼
@@ -76,11 +79,19 @@
 - **ReAct 检索代理**：迭代式推理 + 行动，自主选择最优检索策略
 - **Self-RAG 闭环纠错**：幻觉检测、完整性、一致性、逻辑错误检测，不合格自动重试
 
-### 四大知识源
+### 五大知识源
 - **Qdrant 向量库**：语义相似度检索
 - **BM25 关键词检索**：基于 jieba 分词的精确匹配
 - **MySQL 结构化数据**：业务数据查询，支持 ReAct 代理执行原始 SQL
+- **Neo4j 知识图谱**：实体关系检索，支持多跳邻居遍历，文档入库时自动抽取实体构建图谱
 - **Serper 外部搜索**：实时互联网信息补充
+
+### 知识图谱（Neo4j）
+- 文档入库时自动用 LLM 抽取实体和关系，构建知识图谱
+- 图结构：`Document -[:MENTIONS]-> Entity -[:RELATED_TO]-> Entity`
+- 支持 1-2 跳邻居遍历，发现文档间的隐含关联
+- ReAct 代理可自主选择 `graph` 检索方式
+- 可选启用，不配置时系统行为完全不变
 
 ### 多用户系统
 - 用户注册 / 登录 / 会话令牌认证（24 小时过期）
@@ -92,6 +103,19 @@
 - 支持上传文件：PDF、DOCX、DOC、TXT、MD、CSV、XLSX、PPTX、JSON
 - 支持直接输入文本创建知识文档
 - 递归文本分块策略，自动向量化存储
+
+### 管理后台
+- 用户管理：列表、搜索、禁用、删除、角色变更
+- 对话管理：查看所有用户对话及消息详情
+- 知识库管理：用户知识库 + 全局知识库 CRUD
+- 系统设置：查看当前配置（API Key 脱敏）
+- 系统统计：用户数、对话数、消息数、文档数、今日数据
+
+### 自动评估框架
+- 基于 LLM 的多维度评估：相关性、准确性、完整性、幻觉检测
+- 支持自定义评估数据集（YAML 格式）
+- 评估报告生成与管理
+- 可通过 API 或命令行触发评估
 
 ### 对话记忆系统
 - **L2 层**：最近 3 轮完整对话
@@ -113,6 +137,7 @@
 | 前端 | React 18 + Vite 5 + React Router v6 + Axios + react-markdown |
 | 后端 | FastAPI + Uvicorn |
 | 向量数据库 | Qdrant |
+| 图数据库 | Neo4j 5+（可选） |
 | 关系数据库 | MySQL 8 |
 | LLM 接口 | OpenAI 兼容 API（支持 DeepSeek / 通义千问等） |
 | Embedding | OpenAI 兼容 API（text-embedding-v3 等） |
@@ -125,7 +150,7 @@
 
 ```bash
 # 克隆项目
-git clone https://github.com/your-username/Agentic-RAG-Knowledge-Assistant.git
+git clone https://github.com/dyj-naj/Agentic-RAG-Knowledge-Assistant.git
 cd Agentic-RAG-Knowledge-Assistant
 
 # 创建虚拟环境（推荐）
@@ -166,6 +191,7 @@ cp .env.example .env
 | `QDRANT_HOST` | Qdrant 服务地址 | ✅ |
 | `QDRANT_PORT` | Qdrant 服务端口 | ✅ |
 | `MYSQL_*` | MySQL 连接信息 | 可选 |
+| `NEO4J_*` | Neo4j 图数据库配置 | 可选 |
 | `RERANKER_*` | 重排序模型配置 | 可选 |
 | `SERPER_API_KEY` | Serper 搜索 API Key | 可选 |
 
@@ -183,11 +209,18 @@ docker run -d --name qdrant -p 6333:6333 -p 6334:6334 qdrant/qdrant
 docker run -d --name mysql -e MYSQL_ROOT_PASSWORD=your-password -p 3306:3306 mysql:8
 ```
 
-启动后执行 `database/schema.sql` 初始化数据库表结构：
+启动后数据库表会在首次启动时自动创建。
+
+#### Neo4j 图数据库（可选）
 
 ```bash
-mysql -u root -p < database/schema.sql
+docker run -d --name neo4j \
+  -p 7474:7474 -p 7687:7687 \
+  -e NEO4J_AUTH=neo4j/your-password \
+  neo4j:5
 ```
+
+在 `.env` 中设置 `NEO4J_ENABLED=true` 并填写连接信息。
 
 ### 4. 启动后端服务
 
@@ -230,7 +263,7 @@ Agentic-RAG-Knowledge-Assistant/
 │   ├── llm_client.py             # 统一 LLM 客户端（OpenAI 兼容）
 │   ├── query_optimizer.py        # 查询优化器（重写、扩展、上下文补充）
 │   ├── task_planner.py           # 意图识别 + 任务拆解
-│   ├── retriever.py              # 多源检索器（向量 / BM25 / MySQL / Web）
+│   ├── retriever.py              # 多源检索器（向量 / BM25 / MySQL / Web / 图）
 │   ├── retrieval_agent.py        # ReAct 检索代理
 │   ├── reranker.py               # 文档重排序
 │   ├── generator.py              # 答案生成（RAG / 直接回答）
@@ -244,6 +277,8 @@ Agentic-RAG-Knowledge-Assistant/
 │   ├── qdrant_store.py           # 全局 Qdrant 向量存储
 │   ├── user_knowledge_store.py   # 用户级 Qdrant 集合
 │   ├── mysql_store.py            # MySQL 异步/同步操作
+│   ├── neo4j_store.py            # Neo4j 图数据库存储
+│   ├── graph_builder.py          # 知识图谱构建器（LLM 实体抽取）
 │   ├── search_tool.py            # Serper API 网络搜索
 │   └── file_parser.py            # 多格式文件解析 + 递归文本分块
 │
@@ -259,11 +294,22 @@ Agentic-RAG-Knowledge-Assistant/
 │   ├── app.py                    # FastAPI 应用配置、中间件、数据库初始化
 │   ├── routes.py                 # 认证、会话、查询、画像、文档 API
 │   ├── knowledge_routes.py       # 知识库 CRUD API
+│   ├── admin_routes.py           # 管理后台 API（用户/对话/知识/统计）
+│   ├── eval_routes.py            # 评估系统 API
 │   ├── auth.py                   # 密码哈希、会话令牌
 │   └── deps.py                   # 依赖注入（认证、MySQL）
 │
+├── evaluation/                   # 自动评估框架
+│   ├── cli.py                    # 评估命令行入口
+│   ├── dataset.py                # 评估数据集管理
+│   ├── runner.py                 # 评估执行器
+│   ├── judges.py                 # LLM 评估法官
+│   ├── metrics.py                # 评估指标计算
+│   ├── report.py                 # 评估报告生成
+│   └── schemas.py                # 评估数据模型
+│
 ├── database/                     # 数据库脚本
-│   ├── schema.sql                # 建表语句（7 张表）
+│   ├── schema.sql                # 建表语句
 │   └── mock.sql                  # 测试数据
 │
 ├── utils/                        # 工具模块
@@ -276,22 +322,33 @@ Agentic-RAG-Knowledge-Assistant/
 │   ├── index.html
 │   └── src/
 │       ├── main.jsx              # React 入口
-│       ├── App.jsx               # 路由定义（/login, /register, /chat, /knowledge）
+│       ├── App.jsx               # 路由定义
 │       ├── api/                  # API 请求模块
 │       │   ├── request.js        # Axios 实例 + 认证拦截器
 │       │   ├── auth.js           # 认证相关 API
 │       │   ├── conversation.js   # 会话 CRUD API
 │       │   ├── query.js          # 查询 API + SSE 流式请求
-│       │   └── knowledge.js      # 知识库 API
+│       │   ├── knowledge.js      # 知识库 API
+│       │   └── admin.js          # 管理后台 API
 │       ├── context/
 │       │   └── AuthContext.jsx   # 认证状态 Context
 │       ├── components/
-│       │   └── ProtectedRoute.jsx # 路由守卫
+│       │   ├── ProtectedRoute.jsx # 路由守卫
+│       │   └── AdminRoute.jsx     # 管理员路由守卫
 │       └── pages/
 │           ├── Login.jsx         # 登录页
 │           ├── Register.jsx      # 注册页
-│           ├── Conversation.jsx  # 主聊天界面（侧边栏 + 流式消息 + 阶段指示器）
-│           └── Knowledge.jsx     # 知识库管理（文件上传 / 文本创建 / 文档列表）
+│           ├── Conversation.jsx  # 主聊天界面
+│           ├── Knowledge.jsx     # 知识库管理
+│           └── admin/            # 管理后台页面
+│               ├── AdminLayout.jsx
+│               ├── Dashboard.jsx
+│               ├── UserManager.jsx
+│               ├── ConversationManager.jsx
+│               ├── KnowledgeManager.jsx
+│               ├── GlobalKnowledgeManager.jsx
+│               ├── EvaluationManager.jsx
+│               └── SystemSettings.jsx
 │
 └── test/                         # 测试
     └── test_embed_file.py        # CLI 文件向量化工具
@@ -343,6 +400,21 @@ response = httpx.post(
 print(response.json())
 ```
 
+### 知识图谱查询示例
+
+启用 Neo4j 后，ReAct 代理会自动选择图检索。也可以通过 Neo4j 控制台查看图谱：
+
+```cypher
+-- 查看所有实体和关系
+MATCH (d:Document)-[:MENTIONS]->(e:Entity) RETURN d, e LIMIT 25
+
+-- 查看实体间的关系
+MATCH (a:Entity)-[r:RELATED_TO]->(b:Entity) RETURN a.name, r.relation, b.name
+
+-- 查看某个实体关联的所有文档
+MATCH (e:Entity {name: "Python"})<-[:MENTIONS]-(d:Document) RETURN d.content
+```
+
 ## 扩展指南
 
 ### 添加新的知识源
@@ -377,6 +449,9 @@ A: 确保 Qdrant 服务已启动，检查 `QDRANT_HOST` 和 `QDRANT_PORT` 配置
 ### Q: MySQL 连接失败？
 A: 检查 MySQL 服务状态和连接配置。MySQL 是可选的，不配置也可以使用。
 
+### Q: Neo4j 连接失败？
+A: 确保 Neo4j 服务已启动，检查 `NEO4J_URI`、`NEO4J_USER` 和 `NEO4J_PASSWORD` 配置。Neo4j 是可选的，设置 `NEO4J_ENABLED=false` 可跳过。
+
 ### Q: 搜索功能不可用？
 A: 需要配置 `SERPER_API_KEY`，可以在 https://serper.dev 获取。
 
@@ -388,6 +463,7 @@ A: 1) 确保知识库中有足够的高质量文档
    2) 调整 `.env` 中的 `RELEVANCE_THRESHOLD` 和 `QUALITY_THRESHOLD`
    3) 使用更强的 LLM 模型
    4) 配置重排序模型提升检索精度
+   5) 启用 Neo4j 知识图谱，增加实体关系维度的检索
 
 ## License
 
