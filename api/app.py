@@ -13,6 +13,8 @@ from fastapi.responses import JSONResponse
 from core.agent import AgenticRAGAgent
 from api.routes import router
 from api.knowledge_routes import knowledge_router
+from api.eval_routes import eval_router
+from api.admin_routes import admin_router
 from utils.logger import logger
 
 # 创建 FastAPI 应用
@@ -34,6 +36,8 @@ app.add_middleware(
 # 注册路由
 app.include_router(router)
 app.include_router(knowledge_router)
+app.include_router(eval_router)
+app.include_router(admin_router)
 
 
 @app.middleware("http")
@@ -73,6 +77,15 @@ async def startup_event():
             app.state.agent = AgenticRAGAgent()
             app.state.mysql_store = app.state.agent.mysql_store
             await _init_database(app.state.mysql_store)
+
+            # 验证 Neo4j 连接（如果启用）
+            if app.state.agent.neo4j_store:
+                connected = await app.state.agent.neo4j_store.verify_connectivity()
+                if connected:
+                    await app.state.agent.neo4j_store.ensure_constraints()
+                else:
+                    logger.warning("Neo4j 连接失败，图检索将不可用")
+
             logger.info("API 服务启动成功")
         except Exception as e:
             app.state.startup_error = str(e)
@@ -195,6 +208,8 @@ async def shutdown_event():
     """应用关闭时清理资源"""
     if hasattr(app.state, "agent") and app.state.agent:
         await app.state.agent.mysql_store.close()
+        if app.state.agent.neo4j_store:
+            await app.state.agent.neo4j_store.close()
     logger.info("API 服务已关闭")
 
 

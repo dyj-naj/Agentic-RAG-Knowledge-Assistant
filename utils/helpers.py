@@ -4,21 +4,37 @@
 提供重试装饰器、文本处理等通用功能
 """
 
+import asyncio
+import re
 import time
 from typing import Callable, TypeVar
 from functools import wraps
-
-from tenacity import (
-    retry,
-    stop_after_attempt,
-    wait_exponential,
-    retry_if_exception_type,
-)
 
 from config.settings import settings
 from utils.logger import logger
 
 T = TypeVar("T")
+
+# 不可恢复的 HTTP 状态码，遇到后立即停止重试
+_NON_RETRYABLE_STATUS = {400, 401, 403, 404, 422}
+
+
+def _is_non_retryable(error: Exception) -> bool:
+    """判断异常是否为不可恢复错误（如认证失败、配额耗尽）"""
+    error_str = str(error)
+    # 匹配 HTTP 状态码，如 "Error code: 403" 或 "status code 403"
+    match = re.search(r'(?:status(?:\s*code)?|code)[:\s]*(\d{3})', error_str, re.IGNORECASE)
+    if match and int(match.group(1)) in _NON_RETRYABLE_STATUS:
+        return True
+    # 匹配常见的不可恢复错误关键词
+    lower = error_str.lower()
+    if any(kw in lower for kw in [
+        'permissiondenied', 'unauthorized', 'forbidden',
+        'invalid_api_key', 'insufficient_quota', 'allocationquota',
+        'authentication', 'billing', 'free tier',
+    ]):
+        return True
+    return False
 
 
 def retry_decorator(
@@ -46,13 +62,16 @@ def retry_decorator(
                     return await func(*args, **kwargs)
                 except exceptions as e:
                     last_exception = e
+                    if _is_non_retryable(e):
+                        logger.error(f"函数 {func.__name__} 遇到不可恢复错误，停止重试: {e}")
+                        raise
                     if attempt < max_retries:
                         wait_time = 2 ** attempt
                         logger.warning(
                             f"函数 {func.__name__} 第 {attempt + 1} 次重试，"
                             f"等待 {wait_time} 秒: {e}"
                         )
-                        time.sleep(wait_time)
+                        await asyncio.sleep(wait_time)
                     else:
                         logger.error(
                             f"函数 {func.__name__} 重试 {max_retries} 次后失败: {e}"
@@ -67,6 +86,9 @@ def retry_decorator(
                     return func(*args, **kwargs)
                 except exceptions as e:
                     last_exception = e
+                    if _is_non_retryable(e):
+                        logger.error(f"函数 {func.__name__} 遇到不可恢复错误，停止重试: {e}")
+                        raise
                     if attempt < max_retries:
                         wait_time = 2 ** attempt
                         logger.warning(
@@ -80,7 +102,6 @@ def retry_decorator(
                         )
             raise last_exception
 
-        import asyncio
         if asyncio.iscoroutinefunction(func):
             return async_wrapper
         return sync_wrapper

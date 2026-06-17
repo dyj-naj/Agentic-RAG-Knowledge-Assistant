@@ -1,0 +1,515 @@
+name: qdrant-eval-20260614
+description: 基于 10 篇文档自动生成的评测数据集
+questions:
+- id: q0001
+  question: 根据文档，贫血的常见病因有哪些？
+  ground_truth: 贫血的常见病因包括：遗传因素、环境因素、不良生活习惯、年龄增长、慢性炎症。
+  contexts:
+  - '### 常见病因
+
+    - 遗传因素
+
+    - 环境因素
+
+    - 不良生活习惯
+
+    - 年龄增长
+
+    - 慢性炎症'
+  category: 事实查询
+  difficulty: easy
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0002
+  question: 根据文档，贫血和甲状腺功能亢进在定义表述上有何共同点？
+  ground_truth: 两者在定义表述上的共同点是：都是临床工作中较为常见的一类疾病，需要结合病史、体格检查和辅助检查进行综合诊断。
+  contexts:
+  - '### 定义
+
+    贫血是临床工作中较为常见的一类疾病，需要结合病史、体格检查和辅助检查进行综合诊断。'
+  - '### 定义
+
+    甲状腺功能亢进是临床工作中较为常见的一类疾病，需要结合病史、体格检查和辅助检查进行综合诊断。'
+  category: 比较分析
+  difficulty: medium
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0003
+  question: 文档中列举了哪些医学术语及其对应的中文翻译？
+  ground_truth: Diagnosis：诊断，Treatment：治疗，Prognosis：预后，Infection：感染，Inflammation：炎症，Prevention：预防，Rehabilitation：康复。
+  contexts:
+  - '## 医学术语扩展 32
+
+    - Diagnosis：诊断
+
+    - Treatment：治疗
+
+    - Prognosis：预后
+
+    - Infection：感染
+
+    - Inflammation：炎症
+
+    - Prevention：预防
+
+    - Rehabilitation：康复
+
+    说明：医学术语是医疗知识库建设、RAG检索系统和智能问答系统的重要基础数据。'
+  category: 事实查询
+  difficulty: easy
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0004
+  question: 根据文档，医学术语在哪些系统中是重要基础数据？
+  ground_truth: 医学术语是医疗知识库建设、RAG检索系统和智能问答系统的重要基础数据。
+  contexts:
+  - 说明：医学术语是医疗知识库建设、RAG检索系统和智能问答系统的重要基础数据。
+  category: 总结归纳
+  difficulty: medium
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0005
+  question: 人体由哪些系统组成？
+  ground_truth: 人体由多个系统组成，包括神经系统、循环系统、呼吸系统、消化系统、泌尿系统、内分泌系统、生殖系统和免疫系统。各系统之间相互协调，共同维持机体内环境稳定。
+  contexts:
+  - 人体由多个系统组成，包括神经系统、循环系统、呼吸系统、消化系统、泌尿系统、内分泌系统、生殖系统和免疫系统。各系统之间相互协调，共同维持机体内环境稳定。
+  category: 事实查询
+  difficulty: easy
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0006
+  question: 根据文档，医学的核心内容主要有哪些？
+  ground_truth: 医学的核心内容包括人体解剖学、生理学、病理学、药理学、诊断学、临床医学和预防医学。
+  contexts:
+  - '### 核心内容
+
+    - 人体解剖学
+
+    - 生理学
+
+    - 病理学
+
+    - 药理学
+
+    - 诊断学
+
+    - 临床医学
+
+    - 预防医学'
+  category: 事实查询
+  difficulty: medium
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0007
+  question: 医学术语扩展14中包含了哪些医学术语？
+  ground_truth: 诊断（Diagnosis）、治疗（Treatment）、预后（Prognosis）、感染（Infection）、炎症（Inflammation）、预防（Prevention）、康复（Rehabilitation）。
+  contexts:
+  - '## 医学术语扩展 14
+
+
+    - Diagnosis：诊断
+
+    - Treatment：治疗
+
+    - Prognosis：预后
+
+    - Infection：感染
+
+    - Inflammation：炎症
+
+    - Prevention：预防
+
+    - Rehabilitation：康复'
+  category: 事实查询
+  difficulty: easy
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0008
+  question: 根据文档内容，医学术语在哪些系统中具有重要作用？
+  ground_truth: 医学术语是医疗知识库建设、RAG检索系统和智能问答系统的重要基础数据。
+  contexts:
+  - 说明：医学术语是医疗知识库建设、RAG检索系统和智能问答系统的重要基础数据。
+  category: 总结归纳
+  difficulty: medium
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0009
+  question: 根据文档，阿司匹林的不良反应有哪些？
+  ground_truth: 阿司匹林的不良反应包括恶心、呕吐、头晕、皮疹。
+  contexts:
+  - '### 阿司匹林
+
+
+    #### 不良反应
+
+    - 恶心
+
+    - 呕吐
+
+    - 头晕
+
+    - 皮疹'
+  category: 事实查询
+  difficulty: easy
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0010
+  question: 根据文档，哮喘的临床表现和检查项目分别是什么？
+  ground_truth: 哮喘的临床表现包括疼痛、乏力、食欲下降、睡眠障碍、功能异常；检查项目包括血常规、尿常规、生化检查、影像学检查、功能学检查。
+  contexts:
+  - '### 哮喘
+
+
+    #### 临床表现
+
+    - 疼痛
+
+    - 乏力
+
+    - 食欲下降
+
+    - 睡眠障碍
+
+    - 功能异常
+
+
+    #### 检查项目
+
+    - 血常规
+
+    - 尿常规
+
+    - 生化检查
+
+    - 影像学检查
+
+    - 功能学检查'
+  category: 总结归纳
+  difficulty: medium
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0011
+  question: 布洛芬的不良反应有哪些？
+  ground_truth: 布洛芬的不良反应包括恶心、呕吐、头晕、皮疹。
+  contexts:
+  - '布洛芬
+
+
+    ### 不良反应
+
+    - 恶心
+
+    - 呕吐
+
+    - 头晕
+
+    - 皮疹'
+  category: 事实查询
+  difficulty: easy
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0012
+  question: 根据文档，上述药物（布洛芬、对乙酰氨基酚、阿莫西林、二甲双胍、氨氯地平）在不良反应和注意事项方面有哪些共同点？
+  ground_truth: 所有药物（布洛芬、对乙酰氨基酚、阿莫西林、二甲双胍、氨氯地平）的不良反应均为恶心、呕吐、头晕、皮疹；注意事项均为严格遵医嘱使用，避免自行调整剂量。
+  contexts:
+  - '布洛芬
+
+
+    ### 不良反应
+
+    - 恶心
+
+    - 呕吐
+
+    - 头晕
+
+    - 皮疹
+
+
+    ### 注意事项
+
+    严格遵医嘱使用，避免自行调整剂量。'
+  - '对乙酰氨基酚
+
+
+    ### 不良反应
+
+    - 恶心
+
+    - 呕吐
+
+    - 头晕
+
+    - 皮疹
+
+
+    ### 注意事项
+
+    严格遵医嘱使用，避免自行调整剂量。'
+  - '阿莫西林
+
+
+    ### 不良反应
+
+    - 恶心
+
+    - 呕吐
+
+    - 头晕
+
+    - 皮疹
+
+
+    ### 注意事项
+
+    严格遵医嘱使用，避免自行调整剂量。'
+  - '二甲双胍
+
+
+    ### 不良反应
+
+    - 恶心
+
+    - 呕吐
+
+    - 头晕
+
+    - 皮疹
+
+
+    ### 注意事项
+
+    严格遵医嘱使用，避免自行调整剂量。'
+  - '氨氯地平
+
+
+    ### 不良反应
+
+    - 恶心
+
+    - 呕吐
+
+    - 头晕
+
+    - 皮疹
+
+
+    ### 注意事项
+
+    严格遵医嘱使用，避免自行调整剂量。'
+  category: 总结归纳
+  difficulty: medium
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0013
+  question: 根据文档，人体由哪些系统组成？
+  ground_truth: 人体由神经系统、循环系统、呼吸系统、消化系统、泌尿系统、内分泌系统、生殖系统和免疫系统组成。各系统之间相互协调，共同维持机体内环境稳定。
+  contexts:
+  - 人体由多个系统组成，包括神经系统、循环系统、呼吸系统、消化系统、泌尿系统、内分泌系统、生殖系统和免疫系统。各系统之间相互协调，共同维持机体内环境稳定。
+  category: 事实查询
+  difficulty: easy
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0014
+  question: 根据文档，医学基础知识的核心内容包含哪些学科？
+  ground_truth: 医学基础知识的核心内容包括人体解剖学、生理学、病理学、药理学、诊断学、临床医学和预防医学。
+  contexts:
+  - '### 核心内容
+
+    - 人体解剖学
+
+    - 生理学
+
+    - 病理学
+
+    - 药理学
+
+    - 诊断学
+
+    - 临床医学
+
+    - 预防医学'
+  category: 事实查询
+  difficulty: medium
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0015
+  question: 胃溃疡的治疗原则中，第一步是什么？
+  ground_truth: 去除病因。
+  contexts:
+  - '### 治疗原则
+
+    1. 去除病因。
+
+    2. 对症治疗。
+
+    3. 药物治疗。
+
+    4. 康复治疗。
+
+    5. 长期随访。'
+  category: 事实查询
+  difficulty: easy
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0016
+  question: 根据文档内容，诊断和胃溃疡在常见病因上有哪些共同点？
+  ground_truth: 两者在常见病因上完全一致，都包括：遗传因素、环境因素、不良生活习惯、年龄增长和慢性炎症。
+  contexts:
+  - '### 常见病因
+
+    - 遗传因素
+
+    - 环境因素
+
+    - 不良生活习惯
+
+    - 年龄增长
+
+    - 慢性炎症'
+  - '### 常见病因
+
+    - 遗传因素
+
+    - 环境因素
+
+    - 不良生活习惯
+
+    - 年龄增长
+
+    - 慢性炎症'
+  category: 比较分析
+  difficulty: medium
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0017
+  question: 根据文档，骨质疏松和类风湿关节炎在临床表现上有哪些共同点？
+  ground_truth: 根据文档，骨质疏松和类风湿关节炎的临床表现完全相同，均包括疼痛、乏力、食欲下降、睡眠障碍、功能异常。
+  contexts:
+  - '### 临床表现
+
+    - 疼痛
+
+    - 乏力
+
+    - 食欲下降
+
+    - 睡眠障碍
+
+    - 功能异常'
+  - '## 类风湿关节炎
+
+    ### 临床表现
+
+    - 疼痛
+
+    - 乏力
+
+    - 食欲下降
+
+    - 睡眠障碍
+
+    - 功能异常'
+  category: 比较分析
+  difficulty: medium
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0018
+  question: 文档中列举了骨质疏松的哪些常见病因？
+  ground_truth: 文档中骨质疏松的常见病因包括：遗传因素、环境因素、不良生活习惯、年龄增长、慢性炎症。
+  contexts:
+  - '### 常见病因
+
+    - 遗传因素
+
+    - 环境因素
+
+    - 不良生活习惯
+
+    - 年龄增长
+
+    - 慢性炎症'
+  category: 事实查询
+  difficulty: easy
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0019
+  question: 在医学术语扩展8中，术语“Prognosis”对应的中文翻译是什么？
+  ground_truth: 预后
+  contexts:
+  - '## 医学术语扩展 8
+
+
+    - Diagnosis：诊断
+
+    - Treatment：治疗
+
+    - Prognosis：预后
+
+    - Infection：感染
+
+    - Inflammation：炎症
+
+    - Prevention：预防
+
+    - Rehabilitation：康复'
+  category: 事实查询
+  difficulty: easy
+  metadata:
+    source: 医疗专业知识库_扩展版.txt
+- id: q0020
+  question: 医学术语扩展8、扩展9和扩展10中列出的术语是否相同？请说明理由。
+  ground_truth: 是的，三个扩展中的术语完全相同。扩展8、9、10均列出了相同的七个术语及其中文翻译：Diagnosis（诊断）、Treatment（治疗）、Prognosis（预后）、Infection（感染）、Inflammation（炎症）、Prevention（预防）、Rehabilitation（康复）。
+  contexts:
+  - '## 医学术语扩展 8
+
+
+    - Diagnosis：诊断
+
+    - Treatment：治疗
+
+    - Prognosis：预后
+
+    - Infection：感染
+
+    - Inflammation：炎症
+
+    - Prevention：预防
+
+    - Rehabilitation：康复'
+  - '## 医学术语扩展 9
+
+
+    - Diagnosis：诊断
+
+    - Treatment：治疗
+
+    - Prognosis：预后
+
+    - Infection：感染
+
+    - Inflammation：炎症
+
+    - Prevention：预防
+
+    - Rehabilitation：康复'
+  - '## 医学术语扩展 10
+
+
+    - Diagnosis：诊断
+
+    - Treatment：治疗
+
+    - Prognosis：预后
+
+    - Infection：感染
+
+    - Inflammation：炎症
+
+    - Prevention：预防
+
+    - Rehabilitation：康复'
+  category: 比较分析
+  difficulty: medium
+  metadata:
+    source: 医疗专业知识库_扩展版.txt

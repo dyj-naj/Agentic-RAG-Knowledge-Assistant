@@ -15,12 +15,14 @@ SOURCE_MAP = {
     "bm25": "vector",
     "mysql": "mysql",
     "search": "web",
+    "graph": "graph",
 }
 
 SOURCE_LABELS = {
     "vector": "知识库",
     "mysql": "数据库",
     "web": "网络搜索",
+    "graph": "知识图谱",
 }
 
 
@@ -75,6 +77,7 @@ class DataOrganizer:
             "vector": [],
             "mysql": [],
             "web": [],
+            "graph": [],
         }
         for doc in documents:
             key = SOURCE_MAP.get(doc.source, "vector")

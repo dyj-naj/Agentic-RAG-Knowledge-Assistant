@@ -1,0 +1,276 @@
+/* ========== Evaluation Tabs ========== */
+.eval-tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
+  border-bottom: 2px solid var(--gray-200);
+  padding-bottom: 0;
+}
+
+.eval-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  background: transparent;
+  color: var(--gray-500);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.15s;
+}
+
+.eval-tab:hover {
+  color: var(--gray-700);
+}
+
+.eval-tab.active {
+  color: var(--primary-600);
+  border-bottom-color: var(--primary-500);
+}
+
+/* ========== Toolbar ========== */
+.eval-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.eval-count {
+  font-size: 13px;
+  color: var(--gray-400);
+}
+
+/* ========== Dataset Grid ========== */
+.eval-dataset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-4);
+}
+
+.eval-dataset-card {
+  background: white;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: all 0.2s;
+}
+
+.eval-dataset-card:hover {
+  border-color: var(--primary-300);
+  box-shadow: var(--shadow-md);
+}
+
+.eval-dataset-header {
+  padding: var(--space-3) var(--space-4);
+  background: var(--gray-50);
+  border-bottom: 1px solid var(--gray-100);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.eval-dataset-icon {
+  font-size: 18px;
+}
+
+.eval-dataset-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+.eval-dataset-body {
+  padding: var(--space-4);
+}
+
+.eval-dataset-desc {
+  font-size: 13px;
+  color: var(--gray-500);
+  margin-bottom: var(--space-3);
+  line-height: 1.5;
+}
+
+.eval-dataset-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--gray-400);
+}
+
+.eval-dataset-path {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ========== Empty State ========== */
+.eval-empty {
+  text-align: center;
+  padding: var(--space-12);
+  color: var(--gray-400);
+}
+
+.eval-empty-icon {
+  font-size: 48px;
+  margin-bottom: var(--space-3);
+}
+
+.eval-empty h3 {
+  font-size: 16px;
+  color: var(--gray-600);
+  margin-bottom: var(--space-2);
+}
+
+.eval-empty p {
+  font-size: 13px;
+}
+
+.eval-empty-small {
+  text-align: center;
+  padding: var(--space-8);
+  color: var(--gray-400);
+  font-size: 14px;
+}
+
+/* ========== Run Panel ========== */
+.eval-run-panel {
+  background: white;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.eval-run-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin: 0 0 var(--space-4);
+}
+
+.eval-run-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.eval-form-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.eval-form-row label {
+  font-size: 13px;
+  color: var(--gray-600);
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.eval-form-row input[type="checkbox"] {
+  accent-color: var(--primary-500);
+}
+
+.eval-running-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--primary-50);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--primary-600);
+}
+
+.eval-gen-hint {
+  font-size: 13px;
+  color: var(--gray-500);
+  line-height: 1.6;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--gray-50);
+  border-radius: var(--radius-md);
+}
+
+/* ========== Result Panel ========== */
+.eval-result-panel {
+  background: white;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
+  animation: slideUp 0.3s ease;
+}
+
+.eval-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.eval-metric-card {
+  text-align: center;
+  padding: var(--space-4);
+  background: var(--gray-50);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--gray-100);
+}
+
+.eval-metric-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.eval-metric-label {
+  font-size: 12px;
+  color: var(--gray-400);
+  margin-top: var(--space-1);
+}
+
+.eval-result-paths {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 12px;
+  color: var(--gray-400);
+  font-family: var(--font-mono);
+}
+
+/* ========== Reports Section ========== */
+.eval-reports-section {
+  background: white;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+
+.eval-pass-rate {
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.eval-pass-rate.good { background: #D1FAE5; color: #059669; }
+.eval-pass-rate.mid { background: #FEF3C7; color: #D97706; }
+.eval-pass-rate.low { background: #FEE2E2; color: #DC2626; }
+
+.eval-filename {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--gray-400);
+}

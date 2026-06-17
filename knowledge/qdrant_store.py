@@ -209,6 +209,57 @@ class QdrantStore:
             logger.error(f"获取集合信息失败: {e}")
             return {}
 
+    async def scroll_documents(
+        self,
+        offset: Optional[str] = None,
+        limit: int = 20,
+    ) -> tuple[list[RetrievedDocument], Optional[str]]:
+        """
+        分页滚动获取文档
+
+        Args:
+            offset: 上一页返回的 offset（用于翻页）
+            limit: 每页数量
+
+        Returns:
+            (文档列表, 下一页 offset)，offset 为 None 表示没有更多
+        """
+        try:
+            result = self.client.scroll(
+                collection_name=self.collection_name,
+                limit=limit,
+                offset=offset,
+                with_payload=True,
+                with_vectors=False,
+            )
+
+            points, next_offset = result
+            documents = []
+            for point in points:
+                doc = RetrievedDocument(
+                    content=point.payload.get("content", ""),
+                    source=point.payload.get("source", "qdrant"),
+                    score=0.0,
+                    metadata=point.payload.get("metadata", {}),
+                    doc_id=str(point.id),
+                )
+                documents.append(doc)
+
+            return documents, next_offset
+
+        except Exception as e:
+            logger.error(f"滚动获取文档失败: {e}")
+            return [], None
+
+    async def get_total_count(self) -> int:
+        """获取集合中的文档总数"""
+        try:
+            info = self.client.get_collection(self.collection_name)
+            return info.points_count or 0
+        except Exception as e:
+            logger.error(f"获取文档总数失败: {e}")
+            return 0
+
     async def get_all_documents(self, limit: int = 500) -> list[RetrievedDocument]:
         """
         获取所有文档（用于 BM25 检索）

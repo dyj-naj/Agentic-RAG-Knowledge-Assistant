@@ -236,17 +236,22 @@ class RetrievalAgent:
    - 适用：用户画像、结构化数据
    - query: 完整 SQL 语句
 
-4. **web** — 网络实时搜索（剩余 {web_remaining} 次）
+4. **graph** — Neo4j 知识图谱检索
+   - 适用：实体关系查询、多跳推理、"谁和谁的关系"、"X 涉及哪些方面"
+   - query: 要查找的实体名称（简洁）
+   - 注意：需要图谱中已有数据才能返回结果
+
+5. **web** — 网络实时搜索（剩余 {web_remaining} 次）
    - 适用：最新信息、实时数据、时事新闻
    - query: 搜索引擎查询词（10-20字）
 
-5. **tool** — 工具调用（剩余 {tool_remaining} 次）
+6. **tool** — 工具调用（剩余 {tool_remaining} 次）
    - 适用：需要调用外部工具获取信息
    - query: 工具名称
    - 可用工具:
      - get_current_time: 获取当前日期和时间（年月日、星期、时分秒）
 
-6. **stop** — 停止检索，信息已足够
+7. **stop** — 停止检索，信息已足够
 
 ## 任务分解原则
 
@@ -335,6 +340,8 @@ class RetrievalAgent:
                 return await self._do_hybrid_search(state, action_query)
             elif action == "mysql":
                 return await self.retriever.mysql_raw_query(action_query)
+            elif action == "graph":
+                return await self.retriever.graph_search(action_query, user_id=state.user_id)
             elif action == "web":
                 return await self.retriever.web_search(action_query)
             elif action == "tool":

@@ -80,6 +80,32 @@ class Settings(BaseSettings):
         description="MySQL 数据库名"
     )
 
+    # ==================== Neo4j 图数据库配置 ====================
+    neo4j_uri: str = Field(
+        default="bolt://localhost:7687",
+        description="Neo4j 连接 URI"
+    )
+    neo4j_user: str = Field(
+        default="neo4j",
+        description="Neo4j 用户名"
+    )
+    neo4j_password: str = Field(
+        default="",
+        description="Neo4j 密码"
+    )
+    neo4j_database: str = Field(
+        default="neo4j",
+        description="Neo4j 数据库名"
+    )
+    neo4j_enabled: bool = Field(
+        default=False,
+        description="是否启用 Neo4j 图检索"
+    )
+    graph_max_hops: int = Field(
+        default=2,
+        description="图检索最大跳数"
+    )
+
     # ==================== 重排序模型配置 ====================
     reranker_api_key: Optional[str] = Field(
         default=None,

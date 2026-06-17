@@ -32,6 +32,7 @@ class Retriever:
     2. BM25 检索（关键词匹配）
     3. MySQL 检索（结构化数据）
     4. 外部搜索（实时信息）
+    5. 图数据库检索（知识图谱）
     """
 
     def __init__(
@@ -40,6 +41,7 @@ class Retriever:
         qdrant_store: QdrantStore,
         mysql_store: MySQLStore,
         search_tool: SearchTool,
+        neo4j_store=None,
     ):
         """
         初始化检索器
@@ -49,11 +51,13 @@ class Retriever:
             qdrant_store: Qdrant 向量存储
             mysql_store: MySQL 存储
             search_tool: 外部搜索工具
+            neo4j_store: Neo4j 图数据库存储（可选）
         """
         self.llm = llm_client
         self.qdrant = qdrant_store
         self.mysql = mysql_store
         self.search = search_tool
+        self.neo4j = neo4j_store
         logger.info("多源检索器初始化完成")
 
     async def retrieve(self, query_state: QueryState) -> QueryState:
@@ -76,6 +80,9 @@ class Retriever:
             self.mysql_search(query),
             self.web_search(query),
         ]
+        # 图检索（仅在启用时加入）
+        if self.neo4j and settings.neo4j_enabled:
+            tasks.append(self.graph_search(query, user_id=query_state.user_id))
 
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
@@ -285,6 +292,49 @@ class Retriever:
 
         except Exception as e:
             logger.error(f"网络搜索失败: {e}")
+            return []
+
+    async def graph_search(
+        self,
+        query: str,
+        user_id: Optional[int] = None,
+    ) -> list[RetrievedDocument]:
+        """
+        图数据库检索：从查询中提取实体，在知识图谱中查找关联文档
+
+        Args:
+            query: 查询文本
+            user_id: 用户 ID
+
+        Returns:
+            检索到的文档列表
+        """
+        if not self.neo4j or not settings.neo4j_enabled:
+            return []
+
+        try:
+            from knowledge.graph_builder import GraphBuilder
+            builder = GraphBuilder(self.llm, self.neo4j)
+
+            # 从查询中提取实体
+            entity_names = await builder.extract_entities_from_query(query)
+            if not entity_names:
+                logger.info("图检索: 查询中未提取到实体")
+                return []
+
+            # 在图谱中搜索关联文档
+            documents = await self.neo4j.search_by_entities(
+                entity_names=entity_names,
+                user_id=user_id,
+                max_hops=settings.graph_max_hops,
+                limit=settings.top_k,
+            )
+
+            logger.info(f"图检索到 {len(documents)} 个文档")
+            return documents
+
+        except Exception as e:
+            logger.error(f"图检索失败: {e}")
             return []
 
     def _deduplicate_documents(

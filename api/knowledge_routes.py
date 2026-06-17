@@ -7,6 +7,7 @@
 import os
 import json
 import uuid
+import asyncio
 import tempfile
 from pathlib import Path
 
@@ -116,6 +117,7 @@ async def upload_knowledge_file(
         # 构建文档
         title = Path(file.filename).stem if file.filename else "未命名文档"
         documents = []
+        documents = []
         for i, chunk in enumerate(chunks):
             documents.append({
                 "id": str(uuid.uuid4()),
@@ -143,6 +145,9 @@ async def upload_knowledge_file(
         # 存入用户 Qdrant 集合
         user_store = UserKnowledgeStore(user["id"])
         doc_ids = await user_store.add_documents(documents, embeddings)
+
+        # 异步构建知识图谱（不阻塞响应）
+        _trigger_graph_build(documents, user["id"])
 
         # 存入 MySQL
         content_preview = text[:500] if len(text) > 500 else text
@@ -230,6 +235,9 @@ async def add_text_document(
         # 存入用户 Qdrant 集合
         user_store = UserKnowledgeStore(user["id"])
         doc_ids = await user_store.add_documents(documents, embeddings)
+
+        # 异步构建知识图谱（不阻塞响应）
+        _trigger_graph_build(documents, user["id"])
 
         # 存入 MySQL
         content_preview = req.content[:500] if len(req.content) > 500 else req.content
@@ -339,3 +347,22 @@ def get_agent_from_app():
     from api.app import app
     _agent_cache = app.state.agent
     return _agent_cache
+
+
+def _trigger_graph_build(documents: list[dict], user_id: int):
+    """异步触发知识图谱构建（不阻塞调用方）"""
+    if not settings.neo4j_enabled:
+        return
+    agent = get_agent_from_app()
+    if not agent or not agent.neo4j_store:
+        return
+
+    async def _build():
+        try:
+            from knowledge.graph_builder import GraphBuilder
+            builder = GraphBuilder(agent.llm_client, agent.neo4j_store)
+            await builder.build_from_chunks(documents, user_id=user_id)
+        except Exception as e:
+            logger.warning(f"异步图谱构建失败: {e}")
+
+    asyncio.create_task(_build())

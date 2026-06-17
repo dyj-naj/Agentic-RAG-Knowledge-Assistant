@@ -50,6 +50,16 @@ class AgenticRAGAgent:
         self.mysql_store = MySQLStore()
         self.search_tool = SearchTool()
 
+        # Neo4j 图数据库（可选）
+        self.neo4j_store = None
+        if settings.neo4j_enabled:
+            try:
+                from knowledge.neo4j_store import Neo4jStore
+                self.neo4j_store = Neo4jStore()
+                logger.info("Neo4j 图数据库已启用")
+            except Exception as e:
+                logger.warning(f"Neo4j 初始化失败，图检索不可用: {e}")
+
         # 核心组件
         self.query_optimizer = QueryOptimizer(self.llm_client)
         self.task_planner = TaskPlanner(self.llm_client)
@@ -58,6 +68,7 @@ class AgenticRAGAgent:
             self.qdrant_store,
             self.mysql_store,
             self.search_tool,
+            self.neo4j_store,
         )
         self.reranker = Reranker()
         self.generator = Generator(self.llm_client)
@@ -555,9 +566,10 @@ class AgenticRAGAgent:
 
     async def get_system_status(self) -> dict:
         qdrant_info = await self.qdrant_store.get_collection_info()
-        return {
+        status = {
             "qdrant": qdrant_info,
             "search_enabled": self.search_tool.enabled,
+            "neo4j_enabled": settings.neo4j_enabled and self.neo4j_store is not None,
             "settings": {
                 "max_retries": settings.max_retries,
                 "relevance_threshold": settings.relevance_threshold,
@@ -565,3 +577,10 @@ class AgenticRAGAgent:
                 "top_k": settings.top_k,
             },
         }
+        if self.neo4j_store:
+            try:
+                neo4j_stats = await self.neo4j_store.get_stats()
+                status["neo4j"] = neo4j_stats
+            except Exception:
+                status["neo4j"] = {"error": "无法获取统计"}
+        return status
